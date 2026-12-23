@@ -1,0 +1,56 @@
+{
+  "provenance": {
+    "status": "illustrative_unverified",
+    "verified_at": null,
+    "summary": "All route, facility, ambulance-base, candidate-site, capability, and risk values are illustrative placeholders. No authoritative NH-16 source or field verification is included.",
+    "datasets": {
+      "route": "Approximate corridor vertices; not an authoritative road trace.",
+      "hospitals": "Placeholder facility names, coordinates, and capability flags; not verified with facilities.",
+      "bases": "Illustrative ambulance-base coordinates; not verified fleet locations.",
+      "candidate_sites": "Illustrative planning candidates; not approved or costed locations.",
+      "blackspots": "Illustrative weighted points; not sourced crash records or official black-spot data."
+    }
+  },
+  "route": [
+    [85.825, 20.296],
+    [85.883, 20.462],
+    [86.121, 20.719],
+    [86.205, 20.850],
+    [86.500, 21.054],
+    [86.690, 21.280],
+    [86.933, 21.494]
+  ],
+  "hospitals": [
+    {"id":"H1","name":"Bhubaneswar trauma centre","ll":[85.80,20.27],"ct":1,"neuro":1,"ortho":1,"blood":1,"icu":1,"open_24x7":true,"cashless_scheme_designated":true},
+    {"id":"H2","name":"Cuttack medical college","ll":[85.89,20.47],"ct":1,"neuro":1,"ortho":1,"blood":1,"icu":1,"open_24x7":true,"cashless_scheme_designated":true},
+    {"id":"H3","name":"Chandikhole CHC","ll":[86.12,20.71],"ct":0,"neuro":0,"ortho":0,"blood":0,"icu":0,"open_24x7":false,"cashless_scheme_designated":false},
+    {"id":"H4","name":"Panikoili CHC","ll":[86.21,20.86],"ct":0,"neuro":0,"ortho":0,"blood":0,"icu":0,"open_24x7":false,"cashless_scheme_designated":false},
+    {"id":"H5","name":"Bhadrak district hospital","ll":[86.51,21.06],"ct":0,"neuro":0,"ortho":1,"blood":1,"icu":0,"open_24x7":false,"cashless_scheme_designated":true},
+    {"id":"H6","name":"Soro CHC","ll":[86.69,21.29],"ct":0,"neuro":0,"ortho":0,"blood":0,"icu":0,"open_24x7":false,"cashless_scheme_designated":false},
+    {"id":"H7","name":"Balasore medical college","ll":[86.93,21.49],"ct":1,"neuro":1,"ortho":1,"blood":1,"icu":1,"open_24x7":true,"cashless_scheme_designated":true}
+  ],
+  "bases": [
+    [85.825, 20.296],
+    [85.883, 20.462],
+    [86.205, 20.850],
+    [86.500, 21.054],
+    [86.933, 21.494]
+  ],
+  "sites": [
+    ["Jagatpur", [85.92, 20.50]],
+    ["Chandikhole", [86.121, 20.719]],
+    ["Kuakhia", [86.17, 20.80]],
+    ["Barapada", [86.35, 20.95]],
+    ["Bhandari Pokhari", [86.40, 20.98]],
+    ["Markona", [86.62, 21.18]],
+    ["Soro", [86.69, 21.28]],
+    ["Khantapada", [86.82, 21.40]]
+  ],
+  "blackspots": [
+    [85.95, 20.54, 3],
+    [86.12, 20.72, 4],
+    [86.30, 20.92, 3],
+    [86.50, 21.05, 3],
+    [86.72, 21.31, 2]
+  ]
+}

@@ -1,0 +1,5 @@
+flask
+pulp>=2.8,<3
+requests
+waitress
+pywebpush>=2,<3

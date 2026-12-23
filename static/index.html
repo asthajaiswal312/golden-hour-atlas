@@ -1,0 +1,213 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Golden Hour Atlas</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{color-scheme:light;--navy:#142d43;--navy-2:#1d4058;--teal:#148477;--teal-soft:#e8f5f2;--ink:#1d2935;--muted:#697887;--line:#e1e7eb;--canvas:#f3f6f7;--surface:#fff;--amber:#a95e08;--amber-soft:#fff5e8;--red:#b54747;--green:#25836e;--shadow:0 2px 8px rgba(20,45,67,.045)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",Roboto,Arial,sans-serif}
+button,select{font:inherit}
+.topbar{min-height:76px;padding:12px clamp(18px,4vw,52px);background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 2px 8px rgba(9,28,44,.16)}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-mark{width:42px;height:42px;border-radius:12px;background:#d9f1eb;color:var(--navy);display:grid;place-items:center;font-size:13px;font-weight:800;letter-spacing:.04em}
+.brand h1{margin:0;font-size:18px;line-height:1.2;font-weight:700;letter-spacing:.01em}
+.brand p{margin:4px 0 0;color:#c1d0d9;font-size:10px;font-weight:700;letter-spacing:.12em}
+.account{display:flex;align-items:center;gap:10px;color:#d9e3e9;font-size:12px;white-space:nowrap}
+.account-name{color:#fff;font-weight:600}
+.account-dot{width:8px;height:8px;border-radius:50%;background:#79d3b3}
+button{border:1px solid transparent;border-radius:7px;padding:8px 12px;background:var(--navy-2);color:#fff;font-weight:600;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+button:hover:not(:disabled){background:#28556f}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid rgba(20,132,119,.3);outline-offset:2px}
+button:disabled{opacity:.48;cursor:not-allowed}
+#logout{padding:7px 10px;background:transparent;border-color:rgba(255,255,255,.26);font-size:12px}
+#logout:hover{background:rgba(255,255,255,.1)}
+.notice{width:min(1536px,calc(100% - 56px));margin:18px auto 0;padding:11px 15px;border:1px solid #f0d7b4;border-radius:9px;background:var(--amber-soft);display:flex;align-items:center;gap:11px;color:#714915}
+.notice-icon{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:grid;place-items:center;background:#f4dfc4;font-weight:800;font-size:12px}
+.notice strong{display:block;font-size:12px}
+.notice span{display:block;color:#805f37;font-size:12px}
+.app-shell{width:min(1536px,calc(100% - 56px));margin:0 auto;padding:24px 0 42px}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:17px}
+.eyebrow{margin:0 0 3px;color:var(--teal);font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.page-heading h2{margin:0;color:var(--navy);font-size:23px;letter-spacing:-.025em}
+.page-heading p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.mode-badge{align-self:center;border:1px solid #c6e4dc;border-radius:999px;background:var(--teal-soft);padding:6px 10px;color:#176c60;font-size:10px;font-weight:800;letter-spacing:.09em;white-space:nowrap}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:13px;padding:15px 16px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow)}
+.filter{display:grid;gap:5px;color:#536474;font-size:11px;font-weight:700}
+.filter select{width:100%;min-height:38px;border:1px solid #d7e0e5;border-radius:7px;background:#fff;padding:7px 30px 7px 10px;color:var(--ink);font-weight:600}
+.push-controls{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:11px 15px;margin-bottom:17px;border:1px solid var(--line);border-radius:10px;background:#fbfcfc}
+.push-copy{display:grid;gap:1px}
+.push-copy strong{font-size:12px;color:var(--navy)}
+#push-status{font-size:11px;color:var(--muted)}
+.push-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.push-actions button{padding:6px 10px;font-size:11px}
+#push-enable{background:var(--teal)}
+#push-enable:hover:not(:disabled){background:#0f7065}
+#push-disable{background:#fff;color:#4d5e6d;border-color:#d6dfe4}
+#push-disable:hover:not(:disabled){background:#f1f5f6}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(330px,1fr);align-items:start;gap:16px}
+.map-column,.side-column{display:grid;align-content:start;gap:14px;min-width:0}
+.card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:var(--shadow)}
+.card h3{margin:0;color:var(--navy);font-size:14px;font-weight:700}
+.card-subtitle{margin:3px 0 0;color:var(--muted);font-size:11px}
+.card-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.source-label{max-width:45%;color:var(--muted);font-size:10px;text-align:right}
+.map-tools{display:flex;align-items:center;gap:8px}.map-tools button{padding:6px 9px;font-size:10px}
+.map-card{padding:0;overflow:hidden}
+.map-card .card-heading{align-items:center;margin:0;padding:15px 17px 12px}
+#map{height:clamp(420px,52vw,620px);background:#e7edef}
+.map-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:10px}
+.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+.legend-green{background:var(--green)}.legend-amber{background:#d28a22}.legend-red{background:var(--red)}.legend-gray{background:#777}
+.coverage-values{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
+.coverage-value{padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fafcfc}
+.coverage-value span{display:block;color:var(--muted);font-size:10px;font-weight:700}
+.coverage-value strong{display:block;margin-top:3px;color:var(--navy);font-size:25px;line-height:1.15;letter-spacing:-.03em}
+.coverage-value.recommended{border-color:#c6e4dc;background:var(--teal-soft)}
+.coverage-value.recommended strong{color:#176c60}
+.coverage-note{margin:0 0 12px;color:var(--muted);font-size:10px}
+.plan-list{padding-top:11px;border-top:1px solid var(--line)}
+.plan-list-label{margin:0 0 5px;color:#536474;font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+#plan{color:#435361;font-size:11px}
+#plan ul{margin:0;padding-left:17px}
+#plan li+li{margin-top:3px}
+.solver-label{margin-top:7px;color:var(--muted);font-size:9px}
+.empty-plan{color:var(--muted)}
+.incident-empty,.incident-result{padding:12px;border:1px dashed #d4dfe3;border-radius:8px;background:#fafcfc;color:var(--muted);font-size:11px}
+.incident-result{border-style:solid;border-color:#d6e8e4;background:#f5fbf9;color:#435361}
+#inc{font-size:11px;line-height:1.75;color:#435361}
+#inc b{color:var(--navy)}
+.data-table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th,td{padding:8px 7px;border-bottom:1px solid #edf0f2;text-align:left;vertical-align:middle}
+th{color:#758391;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+td{color:#354654}
+tbody tr:last-child td{border-bottom:0}
+#amb select{min-width:105px;border:1px solid #d9e1e5;border-radius:6px;background:#fff;padding:5px 7px;color:#344958;font-size:10px}
+#history button{padding:4px 7px;margin:1px;font-size:9px}
+#history button[data-status="cancelled"]{background:#fff;color:#8c4747;border-color:#ead3d3}
+#hos{min-width:530px}
+#hos input{accent-color:var(--teal);width:15px;height:15px;vertical-align:middle}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.detail-grid .card{min-width:0}
+.priority-hint{margin:0 0 10px;color:var(--muted);font-size:10px}
+.validation-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.validation-form label{display:grid;gap:4px;color:#536474;font-size:10px;font-weight:700}
+.validation-form input,.validation-form select{min-width:0;width:100%;min-height:34px;border:1px solid #d7e0e5;border-radius:6px;background:#fff;padding:6px 8px;color:var(--ink);font:inherit}
+.validation-form button{grid-column:1/-1}
+#validation-results{color:#536474;font-size:10px}
+@media(max-width:1000px){.dashboard-grid{grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr)}.detail-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.notice,.app-shell{width:calc(100% - 32px)}.topbar{padding:12px 16px}.dashboard-grid{grid-template-columns:1fr}.side-column{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.side-column .card{height:100%}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}#map{height:440px}}
+@media(max-width:520px){.topbar{align-items:flex-start}.brand-mark{width:36px;height:36px}.brand h1{font-size:16px}.brand p{font-size:8px}.account{gap:7px;font-size:10px}.account-dot{display:none}#logout{padding:6px 8px;font-size:10px}.notice{align-items:flex-start}.app-shell{padding-top:19px}.page-heading h2{font-size:20px}.page-heading p{font-size:12px}.mode-badge{font-size:8px;padding:5px 7px}.side-column{grid-template-columns:1fr}.filters{gap:10px;padding:12px}.push-controls{align-items:flex-start}.push-actions{width:100%}.map-card .card-heading{padding:13px}.source-label{font-size:9px}#map{height:390px}.map-footer{align-items:flex-start}.detail-grid{grid-template-columns:1fr}.card{padding:13px}}
+</style></head><body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark" aria-hidden="true">GHA</div><div><h1>Golden Hour Atlas</h1><p>NH-16 · ODISHA CORRIDOR PILOT</p></div></div>
+  <div class="account"><span class="account-dot" aria-hidden="true"></span><span>Signed in as <b class="account-name" id="username"></b></span><button id="logout" type="button">Sign out</button></div>
+</header>
+<div class="notice"><div class="notice-icon" aria-hidden="true">!</div><div><strong>Planning prototype — not an emergency dispatch system</strong><span id="quality-status">Facility information, capabilities and risk locations are illustrative and unverified. Do not use for real emergencies.</span></div></div>
+<div class="app-shell">
+  <div class="page-heading"><div><p class="eyebrow">Operations workspace</p><h2>Corridor overview</h2><p>Explore modeled trauma-care access, resource coverage, and candidate improvements.</p></div><span class="mode-badge">SIMULATION MODE</span></div>
+  <nav class="filters" aria-label="Planning controls">
+    <label class="filter">Travel conditions<select id="profile"><option value="day">Day</option><option value="night" selected>Night</option><option value="monsoon">Monsoon</option></select></label>
+    <label class="filter">New ambulance bases<select id="nb"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+    <label class="filter">Hospital upgrades<select id="nu"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
+    <label class="filter">Map scenario<select id="view"><option value="after">With proposed plan</option><option value="before">Current resources</option></select></label>
+  </nav>
+  <section class="push-controls" aria-label="Browser notification controls">
+    <div class="push-copy"><strong>Browser notifications <span style="font-weight:400;color:#697887">· best effort only</span></strong><span id="push-status">Checking setup…</span></div>
+    <div class="push-actions"><button id="push-enable" type="button" disabled>Enable</button><button id="push-disable" type="button" disabled>Disable</button><button id="push-test" type="button" disabled>Send test</button></div>
+  </section>
+  <main class="dashboard-grid">
+    <div class="map-column">
+      <section class="card map-card">
+        <div class="card-heading"><div><h3>Estimated response-time map</h3><p class="card-subtitle">Select a highway segment to create a simulated incident.</p></div><div class="map-tools"><span class="source-label" id="src"></span><button id="export-geojson" type="button" disabled>Export GeoJSON</button></div></div>
+        <div id="map" aria-label="Map of estimated highway response and trauma-care times"></div>
+        <div class="map-footer"><div class="legend"><span class="legend-item"><i class="legend-dot legend-green"></i>Up to 45 min</span><span class="legend-item"><i class="legend-dot legend-amber"></i>46–60 min</span><span class="legend-item"><i class="legend-dot legend-red"></i>Over 60 min</span><span class="legend-item"><i class="legend-dot legend-gray"></i>No modeled route</span></div><span>Modeled total response + transport time</span></div>
+      </section>
+      <div class="detail-grid">
+        <section class="card"><div class="card-heading"><div><h3>Priority stretches</h3><p class="card-subtitle">Highest modeled priority scores</p></div></div><p class="priority-hint">Helper-awareness zones are planning candidates only; no helpers are enrolled or alerted.</p><div class="data-table-wrap"><table id="pri"></table></div></section>
+        <section class="card"><div class="card-heading"><div><h3>Recent incidents</h3><p class="card-subtitle">Latest simulated dispatch activity</p></div></div><div class="data-table-wrap"><table id="history"></table></div></section>
+      </div>
+    </div>
+    <aside class="side-column" aria-label="Coverage and resource status">
+      <section class="card">
+        <div class="card-heading"><div><h3>60-minute coverage</h3><p class="card-subtitle">Share of modeled corridor risk within target</p></div></div>
+        <div class="coverage-values" id="cov">
+          <div class="coverage-value"><span>Current resources</span><strong id="coverage-now">—</strong></div>
+          <div class="coverage-value recommended"><span>With proposed plan</span><strong id="coverage-after">—</strong></div>
+        </div>
+        <p class="coverage-note">Risk-weighted model estimate; not population or incident coverage. Plan limits are resource counts, not a cost or budget model.</p>
+        <div class="plan-list"><p class="plan-list-label">Suggested improvements</p><div id="plan"><span class="empty-plan">Calculating plan…</span></div></div>
+      </section>
+      <section class="card"><div class="card-heading"><div><h3>Incident simulation</h3><p class="card-subtitle">Dispatch result for the most recent map selection</p></div></div><div id="inc" class="incident-empty">No incident yet. Select a highway segment on the map to simulate dispatch.</div></section>
+      <section class="card">
+        <div class="card-heading"><div><h3>Model validation</h3><p class="card-subtitle">Compare a model estimate with a real, authorized observation</p></div></div>
+        <p class="priority-hint">Only enter independently observed trips. Do not enter personal or patient information. Samples are not proof of validation until reviewed.</p>
+        <form class="validation-form" id="validation-form">
+          <label>Route segment (km)<input id="validation-km" type="number" min="0" step="1" value="0" required></label>
+          <label>Observed total (minutes)<input id="observed-minutes" type="number" min="0.1" max="600" step="0.1" required></label>
+          <label>Evidence source<select id="validation-source"><option value="field_drive">Field drive observation</option><option value="authorized_108_log">Authorized 108 trip log</option></select></label>
+          <button type="submit">Record validation sample</button>
+        </form>
+        <div id="validation-results" aria-live="polite">Loading validation summary…</div>
+      </section>
+      <section class="card"><div class="card-heading"><div><h3>Ambulance fleet</h3><p class="card-subtitle">Availability at modeled bases</p></div></div><div class="data-table-wrap"><table id="amb"></table></div></section>
+      <section class="card"><div class="card-heading"><div><h3>Hospital capabilities</h3><p class="card-subtitle">Edit modeled capabilities for this scenario</p></div></div><div class="data-table-wrap"><table id="hos"></table></div></section>
+    </aside>
+  </main>
+</div>
+<script>
+const $=i=>document.getElementById(i),map=L.map("map").setView([20.9,86.35],9);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+let layer=L.layerGroup().addTo(map),n=0,csrfToken="",pushConfig={enabled:false};
+const col=t=>t===null?"#777":t>60?"#c62828":t>45?"#e08a00":"#2e7d32",ll=p=>[p[1],p[0]],r=Math.round;
+async function api(url,options={}){const response=await fetch(url,options),data=await response.json();if(!response.ok){const error=Error(data.error||response.statusText);error.payload=data;throw error}return data}
+const writeHeaders=()=>({"Content-Type":"application/json","X-CSRF-Token":csrfToken});
+const patch=(url,body)=>api(url,{method:"PATCH",headers:writeHeaders(),body:JSON.stringify(body)});
+function applicationServerKey(key){const padded=key+"=".repeat((4-key.length%4)%4),raw=atob(padded.replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+let currentGeoJSON=null,currentHelperZones=null;
+function exportGeoJSON(){if(!currentGeoJSON)return;const collection={type:"FeatureCollection",features:[...currentGeoJSON.features,...(currentHelperZones?.features||[])],metadata:{profile:$("profile").value,scenario:$("view").value,source:$("src").textContent,data_status:"illustrative_unverified"}};const url=URL.createObjectURL(new Blob([JSON.stringify(collection,null,2)],{type:"application/geo+json"})),link=document.createElement("a");link.href=url;link.download=`golden-hour-atlas-${$("profile").value}-${$("view").value}.geojson`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function refreshValidation(){try{const d=await api("/api/validation");$("validation-results").textContent=d.sample_count?`${d.sample_count} samples recorded. ${d.by_profile.map(m=>`${m.profile}: MAE ${m.mae_minutes} min, bias ${m.mean_bias_minutes} min (n=${m.sample_count})`).join(" · ")}`:"No validation samples recorded; the model has not been validated."}catch(error){$("validation-results").textContent=error.message}}
+async function enablePush(){try{if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))throw Error("This browser does not support push notifications.");if(!pushConfig.enabled)throw Error("VAPID keys are not configured on the server.");const permission=await Notification.requestPermission();if(permission!=="granted")throw Error("Notification permission was not granted.");await navigator.serviceWorker.register("/service-worker.js");const registration=await navigator.serviceWorker.ready,serverKey=applicationServerKey(pushConfig.public_key);let subscription=await registration.pushManager.getSubscription();if(subscription){const savedKey=subscription.options.applicationServerKey,currentKey=savedKey?new Uint8Array(savedKey):null,keysMatch=currentKey&&currentKey.length===serverKey.length&&currentKey.every((value,index)=>value===serverKey[index]);if(!keysMatch){await api("/api/push/subscribe",{method:"DELETE",headers:writeHeaders(),body:JSON.stringify({endpoint:subscription.endpoint})});await subscription.unsubscribe();subscription=null}}if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:serverKey});await api("/api/push/subscribe",{method:"POST",headers:writeHeaders(),body:JSON.stringify({subscription:subscription.toJSON()})});$("push-status").textContent="This browser is subscribed.";$("push-test").disabled=false}catch(error){$("push-status").textContent=error.message}}
+async function disablePush(){try{const registration=await navigator.serviceWorker.getRegistration("/");const subscription=registration&&await registration.pushManager.getSubscription();if(subscription){await api("/api/push/subscribe",{method:"DELETE",headers:writeHeaders(),body:JSON.stringify({endpoint:subscription.endpoint})});await subscription.unsubscribe()}$("push-test").disabled=true;$("push-status").textContent="Notifications disabled on this browser."}catch(error){$("push-status").textContent=error.message}}
+async function testPush(){try{const result=await api("/api/push/test",{method:"POST",headers:writeHeaders()});$("push-status").textContent=`Test notification sent to ${result.sent} browser(s).`}catch(error){const errors=error.payload&&error.payload.notifications&&error.payload.notifications.errors;$("push-status").textContent=errors?`${error.message}. Push-service response: ${errors.join(", ")}`:error.message}}
+async function report(km){try{const e=await api("/api/incident",{method:"POST",headers:writeHeaders(),body:JSON.stringify({km,profile:$("profile").value})});
+$("inc").className="incident-result";$("inc").innerHTML=`<b>Incident #${e.id} at km ${e.km}</b> (${e.status})<br>${e.time}<br>Ambulance: <b>${e.ambulance||"none available"}</b><br>Hospital: <b>${e.hospital||"no capable hospital available"}</b><br>Response ${e.response===null?"—":r(e.response)+" min"}, transport ${e.transport===null?"—":r(e.transport)+" min"}<br>Total <b style="color:${e.total===null?"#b54747":col(e.total)}">${e.total===null?"unassigned":r(e.total)+" min"}</b><br>Browser alerts: ${e.notifications.status} (${e.notifications.sent} sent, ${e.notifications.failed} failed). Best effort, not an emergency channel.`;await load()}catch(error){$("inc").textContent=error.message}}
+async function load(){const id=++n;$("coverage-now").textContent="…";$("coverage-after").textContent="…";
+try{
+const q=new URLSearchParams(["profile","nb","nu","view"].map(k=>[k,$(k).value]));
+const d=await api("/api/atlas?"+q);if(id!=n)return;layer.clearLayers();currentGeoJSON=d.geojson;currentHelperZones=d.helper_zones&&Array.isArray(d.helper_zones.features)?d.helper_zones:{type:"FeatureCollection",features:[]};$("export-geojson").disabled=false;
+$("src").textContent="Travel times: "+d.source+".";
+$("quality-status").textContent=d.provenance&&typeof d.provenance.summary==="string"?d.provenance.summary:"This server did not provide data-provenance metadata; treat the scenario as unverified.";
+$("coverage-now").textContent=`${r(d.before)}%`;$("coverage-after").textContent=`${r(d.after)}%`;
+const F=d.geojson.features;
+L.geoJSON(d.geojson,{style:f=>({color:col(f.properties.total),weight:7}),onEachFeature:(f,l)=>{const p=f.properties;l.bindTooltip(p.total===null?`km ${p.km}: no modeled capable route`:`km ${p.km}: ${r(p.total)} min`);l.on("click",()=>{$("validation-km").value=p.km;report(p.km)})}}).addTo(layer);
+const dot=(p,c,t)=>L.circleMarker(ll(p),{radius:6,color:c,fillOpacity:.9}).bindTooltip(t).addTo(layer);
+d.hospitals.forEach(h=>dot(h.ll,h.ct&&h.neuro&&h.ortho&&h.blood&&h.icu&&h.open_24x7?"#0b3261":"#777",h.name));d.ambulances.forEach(a=>dot(d.bases[a.base_index],a.status==="available"?"#000":a.status==="busy"?"#e08a00":"#777",a.name+" — "+a.status));
+d.sites.forEach(s=>dot(s[1],"#7b1fa2","Proposed base: "+s[0]));
+currentHelperZones.features.forEach(f=>dot(f.geometry.coordinates,"#d28a22",`Candidate helper-awareness zone near km ${f.properties.km}; no helper is deployed or alerted`));
+const items=[...d.sites.map(s=>"New ambulance base: "+s[0]),...d.upgrades.map(i=>"Upgrade: "+d.hospitals.find(h=>h.id==i).name)];
+$("plan").innerHTML=`${items.length?`<ul>${items.map(i=>"<li>"+i+"</li>").join("")}</ul>`:"<span class='empty-plan'>No additional resources selected.</span>"}<div class="solver-label">Optimization: ${d.solver}</div>`;
+const top=currentHelperZones.features.map(f=>f.properties);
+$("pri").innerHTML="<tr><th>km<th>Minutes<th>Planning candidate"+top.map(p=>`<tr><td>${p.km}<td>${p.total===null?"—":r(p.total)}<td>Review helper-awareness options`).join("");
+const caps=[["ct","CT"],["neuro","Neurosurgery"],["ortho","Orthopaedics"],["blood","Blood"],["icu","ICU"],["open_24x7","24×7"],["cashless_scheme_designated","Scheme designated"]];
+$("hos").innerHTML="<tr><th>Hospital"+caps.map(([,label])=>`<th>${label}`).join("")+d.hospitals.map(h=>`<tr><td>${h.name}`+caps.map(([key,label])=>`<td><input type="checkbox" data-id="${h.id}" data-cap="${key}" ${h[key]?"checked":""} aria-label="${h.name} ${label}">`).join("")).join("");
+$("hos").querySelectorAll("input").forEach(c=>c.onchange=async()=>{try{await patch("/api/hospitals/"+encodeURIComponent(c.dataset.id),{[c.dataset.cap]:c.checked});await load()}catch(error){alert(error.message);load()}});
+$("amb").innerHTML="<tr><th>Ambulance<th>Base<th>Status"+d.ambulances.map(a=>`<tr><td>${a.name}<td>${a.base_index+1}<td><select data-id="${a.id}" ${a.status==="busy"?"disabled":""}><option value="available" ${a.status==="available"?"selected":""}>Available</option><option value="offline" ${a.status==="offline"?"selected":""}>Offline</option><option value="busy" ${a.status==="busy"?"selected":""}>Busy</option></select>`).join("");
+$("amb").querySelectorAll("select").forEach(s=>s.onchange=async()=>{try{await patch("/api/ambulances/"+encodeURIComponent(s.dataset.id),{status:s.value});await load()}catch(error){alert(error.message);load()}});
+const history=await api("/api/incidents");
+$("history").innerHTML="<tr><th># / km<th>Time<th>Dispatch<th>Action"+history.incidents.map(e=>`<tr><td>#${e.id} / ${e.km}<td>${e.time}<td>${e.status}: ${e.ambulance||"no ambulance"}, ${e.hospital||"no capable hospital"}<td>${["dispatched","unassigned"].includes(e.status)?`<button data-incident="${e.id}" data-status="resolved">Resolve</button> <button data-incident="${e.id}" data-status="cancelled">Cancel</button>`:"—"}`).join("");
+$("history").querySelectorAll("button[data-incident]").forEach(b=>b.onclick=async()=>{try{await patch("/api/incidents/"+b.dataset.incident,{status:b.dataset.status});await load()}catch(error){alert(error.message)}});
+await refreshValidation();
+}catch(error){if(id===n){$("coverage-now").textContent="—";$("coverage-after").textContent="—";$("plan").textContent="Unable to calculate the current plan."; $("inc").textContent=error.message}}
+}
+$("validation-form").onsubmit=async event=>{event.preventDefault();try{const sample=await api("/api/validation",{method:"POST",headers:writeHeaders(),body:JSON.stringify({km:Number($("validation-km").value),profile:$("profile").value,observed_minutes:Number($("observed-minutes").value),source_type:$("validation-source").value})});$("observed-minutes").value="";$("validation-results").textContent=`Sample recorded: model ${sample.predicted_minutes} min, observed ${sample.observed_minutes} min, absolute error ${sample.absolute_error_minutes} min. Source remains operator-entered and unverified.`;await refreshValidation()}catch(error){$("validation-results").textContent=error.message}};
+document.getElementById("export-geojson").onclick=exportGeoJSON;
+document.querySelectorAll("nav select").forEach(s=>s.onchange=load);
+$("logout").onclick=async()=>{try{await api("/logout",{method:"POST",headers:{"X-CSRF-Token":csrfToken}});location.href="/login"}catch(error){alert(error.message)}};
+async function initialize(){try{const auth=await api("/api/auth");if(!auth.authenticated){location.href="/login";return}csrfToken=auth.csrf_token;$("username").textContent=auth.username;pushConfig=await api("/api/push/config");$("push-enable").disabled=!pushConfig.enabled;$("push-disable").disabled=!pushConfig.enabled;$("push-test").disabled=true;$("push-status").textContent=pushConfig.enabled?"Push configured; choose Enable to subscribe or refresh this browser.":"Set VAPID keys to enable browser push.";await load()}catch(error){$("coverage-now").textContent="—";$("coverage-after").textContent="—";$("inc").textContent=error.message}}
+$("push-enable").onclick=enablePush;$("push-disable").onclick=disablePush;$("push-test").onclick=testPush;
+initialize();
+</script></body></html>
