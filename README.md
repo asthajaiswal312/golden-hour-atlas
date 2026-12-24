@@ -49,3 +49,8 @@ python -m pip install -r requirements.txt
 \$env:SECRET_KEY = & python -c "import secrets; print(secrets.token_hex(32))"
 python -m flask --app app create-user
 python app.py
+
+
+## 5. Team
+Astha Jaiswal
+Vaishnavi Tiwari
