@@ -174,13 +174,13 @@ The project is software only and needs no hardware.
  
 | Test | Condition | Result |
 |---|---|---|
-| Segments scored on the pilot stretch | Day / Night / Monsoon | *not yet measured* |
-| Baseline risk-weighted coverage within 60 min | Night profile | *not yet measured* |
-| Coverage after optimiser (e.g. 3 new sites) | Night profile | *not yet measured* |
-| Optimiser solve time (PuLP/CBC vs greedy) | Local machine | *not yet measured* |
-| Dispatch picks a capable hospital over a nearer non-capable one | Simulated incidents | *not yet measured* |
-| Behaviour when all units are busy or offline | Simulated | Incidents stay unassigned (by design) |
-| OSRM outage | Demo server unreachable | Falls back to straight-line estimates (by design) |
+| Segments scored on the pilot stretch | Day / Night / Monsoon | 179 risk-scored route samples for each profile; dashboard emits 178 route intervals. Routing mode was straight-line estimate fallback for all profiles. |
+| Baseline risk-weighted coverage within 60 min | Night profile (1.15×) | 22.2538056961% (75.2024608162 / 337.930787404 risk weight). Context: Day 24.3362692741%; Monsoon 18.5590439437%. |
+| Coverage after optimiser (up to 3 new sites, 0 upgrades) | Night profile | 26.9005805229%; PuLP/CBC selected Jagatpur and Khantapada (2 sites; 3 is the maximum). |
+| Optimiser solve time (PuLP/CBC vs greedy) | Local machine | PuLP exact: 222.117 ms, 26.9005805229% coverage. Greedy: 15.219 ms, 26.9005805229% coverage. |
+| Dispatch picks a capable hospital over a nearer non-capable one | Simulated incidents across 178 intervals | 123/178 cases. Examples (night transport estimates): segment 39, H3 Chandikhole CHC 26.1 min vs H2 Cuttack medical college 27.6 min; segment 40, H3 24.6 min vs H2 29.0 min. |
+| Behaviour when all units are busy or offline | Simulated | After all 5 ambulances were busy, the next incident was unassigned. With all 5 offline, an incident was also unassigned. |
+| OSRM outage | Demo server unreachable | Confirmed: engine reported `ESTIMATE (OSRM unreachable)` and used straight-line estimates. |
  
 ### Where it fails (known limitations)
  
