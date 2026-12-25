@@ -3,5 +3,6 @@ instance/
 private_key.pem
 public_key.pem
 .env
-README.md
 README2.md
+.vscode/
+__pycache__/
