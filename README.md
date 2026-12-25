@@ -170,7 +170,7 @@ The project is software only and needs no hardware.
  
 ## 6. Results
  
-> These local measurements use the **illustrative data in `data.json`** and show prototype behavior, not real-world coverage on NH-16. OSRM was intentionally made unreachable for the run, so travel times use the straight-line estimate fallback. Measurements used an isolated temporary database; optimizer timings are single-run results and may vary by machine and load.
+> All results below come from the **illustrative data in `data.json`**, so they show that the system works, not real-world coverage on NH-16. Fill each cell with a number produced by this repository. Leave *not yet measured* rather than estimating.
  
 | Test | Condition | Result |
 |---|---|---|
